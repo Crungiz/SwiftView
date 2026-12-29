@@ -472,8 +472,13 @@ void SwiftViewer::ensureMediaPlayer() {
             updateTimeLabel(pos, m_player->duration());
         }
     });
-    connect(m_player, &QMediaPlayer::playbackStateChanged, this, [this](QMediaPlayer::PlaybackState s) { m_playBtn->setActiveState(s == QMediaPlayer::PlayingState); });
+        connect(m_player, &QMediaPlayer::playbackStateChanged, this, [this](QMediaPlayer::PlaybackState s) { m_playBtn->setActiveState(s == QMediaPlayer::PlayingState); });
+    connect(m_player, &QMediaPlayer::errorOccurred, this, [this](QMediaPlayer::Error, const QString& err) {
+        if (!m_isVideo || m_currentFile.isEmpty()) return;
+        m_titleLabel->setText(QFileInfo(m_currentFile).fileName() + "  (Playback error: " + err + ")");
+    });
 }
+
 
 void SwiftViewer::setupConnections() {
     connect(m_btnMin, &CaptionButton::clicked, this, &QWidget::showMinimized);
@@ -721,12 +726,13 @@ void SwiftViewer::loadFile(const QString& path, bool firstLaunch, bool skipRotat
     m_keyHoldTimer->stop(); m_scrubPumpTimer->stop(); m_seeking = false; m_keyScrubDir = 0; m_scrubTargetPos = -1; m_lastSeekSent = -1; m_loopStartMs = -1; m_loopEndMs = -1; if (m_seekSlider) m_seekSlider->setLoopMarkers(-1, -1); if (m_seekSlider) m_seekSlider->setLoopMarkers(-1, -1);
     if (!m_playlist.isEmpty()) m_currentIndex = m_playlist.indexOf(m_currentFile);
 
-    QString ext = info.suffix().toLower();
+       QString ext = info.suffix().toLower();
     if (MediaLoader::VIDEO_SET.contains(ext)) {
-        ensureMediaPlayer();
-        m_isVideo = true;
- m_slideshowTimer->stop(); m_pendingFirstResize = firstLaunch;
         m_viewport->prepareVideo();
+        ensureMediaPlayer();
+        m_player->stop();
+        m_isVideo = true;
+        m_slideshowTimer->stop(); m_pendingFirstResize = firstLaunch;
         int targetLoops = m_loopVideo ? QMediaPlayer::Infinite : 1;
         if (m_player->loops() != targetLoops) m_player->setLoops(targetLoops);
         if (!qFuzzyCompare(m_player->playbackRate(), m_playbackRate)) m_player->setPlaybackRate(m_playbackRate);
