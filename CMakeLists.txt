@@ -38,5 +38,6 @@ target_link_libraries(SwiftView PRIVATE
 )
 
 if(WIN32)
+    target_compile_definitions(SwiftView PRIVATE NOMINMAX)
     target_link_libraries(SwiftView PRIVATE ole32 oleaut32 shell32 shlwapi uuid)
 endif()
