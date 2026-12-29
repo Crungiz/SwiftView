@@ -117,6 +117,8 @@ void MediaViewport::stepMovieFrame(int delta) {
 
 void MediaViewport::prepareVideo() {
     stopMovie();
+    m_scene->update();
+    viewport()->update();
     bool wasImage = m_pixmapItem->isVisible();
     m_pixmapItem->setPixmap(QPixmap());
     m_pixmapItem->hide();
