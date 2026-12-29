@@ -41,7 +41,6 @@ jobs:
           New-Item -ItemType Directory -Path dist/SwiftView -Force | Out-Null
           Copy-Item build/SwiftView.exe dist/SwiftView/
           if (Test-Path extras) { Copy-Item extras dist/SwiftView/ -Recurse }
-          windeployqt --release --force --no-translations dist/SwiftView/SwiftView.exe
           $qtBin = (Get-Command windeployqt).Source | Split-Path -Parent
           $qtRoot = Split-Path $qtBin -Parent
           if (Test-Path "$qtRoot\plugins\multimedia") {
@@ -49,6 +48,7 @@ jobs:
             Remove-Item "dist/SwiftView/multimedia/*d.dll" -Force -ErrorAction SilentlyContinue
           }
           Copy-Item "$qtBin\av*.dll","$qtBin\sw*.dll" dist/SwiftView/ -ErrorAction SilentlyContinue
+          windeployqt --release --force --no-translations dist/SwiftView/SwiftView.exe dist/SwiftView/multimedia/ffmpegmediaplugin.dll
           Compress-Archive -Path dist/SwiftView/* -DestinationPath SwiftView-win64.zip -Force
 
       - name: Upload Build Artifact
