@@ -4,7 +4,7 @@ project(SwiftView VERSION 3.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 if(MINGW OR CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-    add_compile_options(-O3 -march=native -DNDEBUG)
+    add_compile_options(-O3 -DNDEBUG)
 endif()
 set(CMAKE_AUTOMOC ON)
 
