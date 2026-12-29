@@ -10,7 +10,7 @@ Inspired by **qView**—I loved its zero-UI feel, but wanted proper video and an
 - **Wide format support:** Handles standard images (`PNG`, `JPG`, `WebP`, `BMP`, `ICO`, `SVG`), animated `GIF` and animated `WebP` (automatically sniffed on a background thread so static WebPs don't waste overhead), plus `HEIC`, `AVIF`, and `JXL` via Windows Imaging Component (WIC) fallbacks when system codecs are installed.
 - **Built-in video playback:** Plays `MP4`, `MKV`, `WEBM`, `AVI`, `MOV`, and `WMV` directly in the same window with scrubbing, playback speed cycling (`0.25x` up to `2.0x`), volume/mute, and frame-by-frame stepping (`,` and `.` while paused).
 - **A-B loop & crop:** Set `[` and `]` markers to loop any section of a video or GIF, or hit `C` to drag-select a region and save a cropped PNG straight to disk.
-- **Filter bar & favorites:** Filter a folder down to only images, only animations (GIF + animated WebP), only videos, or starred favorites (`F`), and save custom tags/notes per file (`T`).
+- **Filter bar & favorites:** Filter a folder down to only images, only animations (GIF + animated WebP), only videos, and Fullscreen (`F`).
 - **Auto-hiding HUD & tray mode:** Borderless dark UI with custom Win32 edge resizing, zoom/pan (`1:1` or fit-to-window), slideshow mode (`Space` / `S`), `Always on Top` (`P`), and optional minimize-to-tray behavior.
 
 ## A couple of quirks to know
