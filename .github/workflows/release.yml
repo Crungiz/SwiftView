@@ -17,17 +17,22 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup MSVC
-        uses: ilammy/msvc-dev-cmd@v1
-
-      - name: Install Qt 6
+      - name: Install Qt 6 (MinGW)
         uses: jurplel/install-qt-action@v4
         with:
           version: '6.8.1'
           host: 'windows'
           target: 'desktop'
-          arch: 'win64_msvc2022_64'
+          arch: 'win64_mingw'
           modules: 'qtmultimedia qtimageformats'
+          tools: 'tools_mingw1310'
+
+      - name: Add MinGW to PATH
+        shell: pwsh
+        run: |
+          $qtBase = (Get-Item $env:QT_ROOT_DIR).Parent.Parent.FullName
+          $mingwBin = Get-ChildItem "$qtBase\Tools" -Directory -Filter "mingw*" | Select-Object -First 1
+          "$($mingwBin.FullName)\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
       - name: Configure CMake
         run: cmake -B build -G "Ninja" -DCMAKE_BUILD_TYPE=Release
