@@ -31,7 +31,7 @@ Instead of cluttering your right-click menu with custom submenus, you can regist
 2. Double-click extras\Register-Open-With.bat (writes only to HKCU, no admin required).
 3. Right-click any image or video -> **Open with** -> pick **SwiftView** (and hit **Always** if you want it as your default).
 
-Double-click extras\Unregister-Open-With.bat anytime to cleanly remove the registry entries.
+  Double-click extras\Unregister-Open-With.bat anytime to cleanly remove the registry entries.
 
 ## Keyboard Shortcuts
 
