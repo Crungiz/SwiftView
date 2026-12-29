@@ -673,7 +673,7 @@ void SwiftViewer::preloadNeighbors() {
     QSize bounds = scr->availableGeometry().size() * scr->devicePixelRatio(); quint64 gen = m_folderGeneration; int d = m_lastStepDir;
     for (int off : {d, d*2, d*3, d*4, d*5, d*6, d*7, d*8, -d, -d*2}) {
         QString p = m_playlist[(anchorIdx + off + m_playlist.size()) % m_playlist.size()];
-        if (m_inflight.contains(p)) continue;
+        if (p == m_currentFile || m_inflight.contains(p)) continue;
         if (MediaLoader::isAnimatedFile(p)) {
             if (m_animCache.contains(p) || std::abs(off) > 6) continue;
             m_inflight.insert(p);
@@ -737,8 +737,15 @@ void SwiftViewer::loadFile(const QString& path, bool firstLaunch, bool skipRotat
     } else {
         if (m_player && m_isVideo) { m_player->stop(); m_player->setSource(QUrl()); }
         m_isVideo = false; m_pendingFirstResize = false; m_videoHud->hide(); m_volPopup->hide();
-        if (MediaLoader::isAnimatedFile(m_currentFile)) {
-            if (AnimPreload* a = m_animCache.object(m_currentFile)) m_viewport->showMovie(m_currentFile, a->data, a->f0); else m_viewport->showMovie(m_currentFile);
+                if (MediaLoader::isAnimatedFile(m_currentFile)) {
+            QByteArray cachedData;
+            QPixmap cachedF0;
+            if (AnimPreload* a = m_animCache.object(m_currentFile)) {
+                cachedData = a->data;
+                cachedF0 = a->f0;
+            }
+            if (!cachedData.isEmpty()) m_viewport->showMovie(m_currentFile, cachedData, cachedF0);
+            else m_viewport->showMovie(m_currentFile);
             if (m_smoothResizeWindow && !isMaximized() && !isFullScreen()) snapWindowToMedia(m_viewport->currentMediaSize(), !firstLaunch);
         } else if (QPixmap* cached = m_imageCache.object(m_currentFile)) {
             m_viewport->showPixmap(*cached); QSize sz = m_viewport->currentMediaSize();
