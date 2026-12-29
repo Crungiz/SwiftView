@@ -1,0 +1,57 @@
+name: Build and Release Windows
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Install Qt 6
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.1'
+          host: 'windows'
+          target: 'desktop'
+          arch: 'win64_msvc2022_64'
+          modules: 'qtmultimedia'
+
+      - name: Configure CMake
+        run: cmake -B build -G "Ninja" -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build SwiftView
+        run: cmake --build build --config Release
+
+      - name: Package Release Zip
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path dist/SwiftView -Force | Out-Null
+          Copy-Item build/SwiftView.exe dist/SwiftView/
+          if (Test-Path extras) { Copy-Item extras dist/SwiftView/ -Recurse }
+          windeployqt --release --no-translations dist/SwiftView/SwiftView.exe
+          Compress-Archive -Path dist/SwiftView/* -DestinationPath SwiftView-win64.zip -Force
+
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SwiftView-win64
+          path: SwiftView-win64.zip
+
+      - name: Attach Zip to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: SwiftView-win64.zip
