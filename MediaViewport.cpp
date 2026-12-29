@@ -217,13 +217,19 @@ void MediaViewport::toggleOneToOneZoom() {
     }
 }
 
-void MediaViewport::stopMovie() { if (m_buf) { m_buf->close(); m_buf->deleteLater(); m_buf = nullptr; } m_mData.clear();
+void MediaViewport::stopMovie() {
     if (m_movie) {
         m_movie->disconnect(this);
         m_movie->stop();
-        m_movie->deleteLater();
+        delete m_movie;
         m_movie = nullptr;
     }
+    if (m_buf) {
+        m_buf->close();
+        delete m_buf;
+        m_buf = nullptr;
+    }
+    m_mData.clear();
 }
 
 void MediaViewport::resizeEvent(QResizeEvent* e) {
