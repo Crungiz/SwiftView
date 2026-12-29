@@ -456,10 +456,15 @@ void SwiftViewer::ensureMediaPlayer() {
             if (m_globalVideoPaused && st == QMediaPlayer::BufferedMedia && m_player->playbackState() == QMediaPlayer::PlayingState) {
                 m_player->pause();
             }
-        } else if (st == QMediaPlayer::EndOfMedia && !m_seeking) {
-            if (m_autoNextVideo && !m_loopVideo) stepFile(1);
+                } else if (st == QMediaPlayer::EndOfMedia && !m_seeking) {
+            if (m_player->duration() <= 0) {
+                m_player->pause();
+                m_titleLabel->setText(QFileInfo(m_currentFile).fileName() + "  (Corrupt or unreadable video)");
+            } else if (m_autoNextVideo && !m_loopVideo) {
+                stepFile(1);
+            }
         }
-    });
+        });
     connect(m_player, &QMediaPlayer::positionChanged, this, [this](qint64 pos) {
         if (!m_seeking) {
             if (m_loopStartMs >= 0 && m_loopEndMs > m_loopStartMs && pos >= m_loopEndMs) {
@@ -679,22 +684,8 @@ void SwiftViewer::preloadNeighbors() {
     for (int off : {d, d*2, d*3, d*4, d*5, d*6, d*7, d*8, -d, -d*2}) {
         QString p = m_playlist[(anchorIdx + off + m_playlist.size()) % m_playlist.size()];
         if (p == m_currentFile || m_inflight.contains(p)) continue;
-        if (MediaLoader::isAnimatedFile(p)) {
-            if (m_animCache.contains(p) || std::abs(off) > 6) continue;
-            m_inflight.insert(p);
-            auto* w = new QFutureWatcher<std::pair<QByteArray, QImage>>(this);
-            connect(w, &QFutureWatcher<std::pair<QByteArray, QImage>>::finished, this, [this, w, p, gen]() {
-                if (m_folderGeneration == gen) { m_inflight.remove(p); auto r = w->result(); if (!r.first.isEmpty()) { auto* e = new AnimPreload{r.first, r.second.isNull() ? QPixmap() : QPixmap::fromImage(r.second)}; m_animCache.insert(p, e, std::max<qsizetype>(1, r.first.size() + qsizetype(e->f0.width())*e->f0.height()*4)); } }
-                w->deleteLater();
-            });
-            w->setFuture(QtConcurrent::run([p]() -> std::pair<QByteArray, QImage> {
-                QFile f(p); if (!f.open(QIODevice::ReadOnly) || f.size() <= 0 || f.size() > 64*1024*1024) return {};
-                QByteArray b = f.readAll(); QBuffer buf(&b); buf.open(QIODevice::ReadOnly); QImageReader r(&buf);
-                if (r.size().width() > 2560 || r.size().height() > 2560) r.setScaledSize(r.size().scaled(2560, 2560, Qt::KeepAspectRatio));
-                QImage f0 = r.read(); if (!f0.isNull() && f0.format() != QImage::Format_ARGB32_Premultiplied) f0 = f0.convertToFormat(QImage::Format_ARGB32_Premultiplied);
-                return {b, f0};
-            }));
-        } else if (MediaLoader::IMAGE_SET.contains(QFileInfo(p).suffix().toLower()) && !m_imageCache.contains(p)) {
+        if (MediaLoader::isAnimatedFile(p)) continue;
+        if (MediaLoader::IMAGE_SET.contains(QFileInfo(p).suffix().toLower()) && !m_imageCache.contains(p)) {
             m_inflight.insert(p);
             auto* w = new QFutureWatcher<QImage>(this);
             connect(w, &QFutureWatcher<QImage>::finished, this, [this, w, p, gen]() {
