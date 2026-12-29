@@ -28,10 +28,10 @@ Inspired by qView's minimal UI—I wanted that same clean feel with proper video
 Instead of cluttering your right-click menu with custom submenus, you can register SwiftView into Windows' built-in **Open with** list:
 
 1. Place `SwiftView.exe` in its permanent folder.
-2. Open PowerShell in the `extras/` folder and run `.\register-open-with.ps1` (it automatically detects `SwiftView.exe` next to it or in the parent folder and writes only to `HKCU`, no admin required).
+2. Double-click extras\Register-Open-With.bat (writes only to HKCU, no admin required).
 3. Right-click any image or video -> **Open with** -> pick **SwiftView** (and hit **Always** if you want it as your default).
 
-Run `.\unregister-open-with.ps1` anytime to cleanly remove the registry entries.
+Double-click extras\Unregister-Open-With.bat anytime to cleanly remove the registry entries.
 
 ## Keyboard Shortcuts
 
