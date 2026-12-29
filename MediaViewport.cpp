@@ -91,7 +91,7 @@ void MediaViewport::showMovie(const QString& path, const QByteArray& bytes, cons
     QSize sz;
     if (!bytes.isEmpty()) { m_mData = bytes; m_buf = new QBuffer(&m_mData, this); m_buf->open(QIODevice::ReadOnly); QImageReader p(m_buf); if (!p.canRead()) { stopMovie(); return; } sz = p.size(); m_buf->seek(0); m_movie = new QMovie(m_buf, QByteArray(), this); }
     else { QImageReader p(path); if (!p.canRead()) { stopMovie(); return; } sz = p.size(); m_movie = new QMovie(path, QByteArray(), this); }
-    m_movie->setCacheMode((qint64(sz.width())*sz.height() > 0 && qint64(sz.width())*sz.height() <= 1280*1280) ? QMovie::CacheAll : QMovie::CacheNone);
+    m_movie->setCacheMode(QMovie::CacheNone);
     if (sz.isValid() && (sz.width() > 2560 || sz.height() > 2560)) m_movie->setScaledSize(sz.scaled(2560, 2560, Qt::KeepAspectRatio));
     connect(m_movie, &QMovie::error, this, [this](QImageReader::ImageReaderError){ stopMovie(); });
     connect(m_movie, &QMovie::frameChanged, this, [this](){ if (!m_movie) return; QPixmap fr = m_movie->currentPixmap(); if (fr.isNull()) return; m_pixmapItem->setPixmap(fr); if (m_mediaSize.isEmpty()) { m_pixmapItem->setTransformOriginPoint(fr.width()/2.0, fr.height()/2.0); m_mediaSize = fr.size(); m_scene->setSceneRect(QRectF(QPointF(0,0), m_mediaSize)); resetFit(); } });
