@@ -72,6 +72,7 @@ SwiftViewer::SwiftViewer(const QString& initialPath, const QImage& predecodedFir
     applyAccentTheme();
     setupConnections();
     m_flipThrottle.start();
+    QTimer::singleShot(150, this, [this]() { ensureMediaPlayer(); });
 
     QByteArray savedGeom = m_settings.value("lockedWindowGeometry").toByteArray();
     if (!m_smoothResizeWindow && !savedGeom.isEmpty() && restoreGeometry(savedGeom) && width() >= 460 && height() >= 300) {
@@ -467,6 +468,12 @@ void SwiftViewer::ensureMediaPlayer() {
         });
     connect(m_player, &QMediaPlayer::positionChanged, this, [this](qint64 pos) {
         if (!m_seeking) {
+            static int zeroHits = 0; static QString lastTracked;
+            if (lastTracked != m_currentFile) { lastTracked = m_currentFile; zeroHits = 0; }
+            if (pos == 0 && m_player->playbackState() == QMediaPlayer::PlayingState) {
+                if (++zeroHits >= 8) { m_player->pause(); m_titleLabel->setText(QFileInfo(m_currentFile).fileName() + "  (Corrupt or unreadable video)"); return; }
+            } else if (pos > 0) { zeroHits = 0; }
+
             if (m_loopStartMs >= 0 && m_loopEndMs > m_loopStartMs && pos >= m_loopEndMs) {
                 m_player->setPosition(m_loopStartMs);
                 return;
