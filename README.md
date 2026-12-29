@@ -16,6 +16,7 @@ Inspired by qView's minimal UI—I wanted that same clean feel with proper video
 
 - **Cold-boot GIF/animation filtering:** Switching to the Animated filter (`3`) in a massive folder for the first time scans file headers on background threads to separate static WebPs from animated ones, so give it a second on a cold cache.
 - **Fast-flipping videos:** Spamming next/previous through a bunch of large video files back-to-back might leave the frame blank for a split second while the media backend catches up.
+- - **Corrupted video headers:** Videos with broken container metadata or missing duration timestamps (`0:00` or absurd durations) may loop their opening frames rapidly instead of seeking properly—re-muxing the file with FFmpeg (`ffmpeg -i broken.mp4 -c copy fixed.mp4`) fixes the header cleanly.
 - **Opinionated defaults:** The layout, WASD-friendly shortcuts, and styling reflect my own personal taste. Feel free to fork it and tweak whatever you want.
 
 ## Installation (Windows)
