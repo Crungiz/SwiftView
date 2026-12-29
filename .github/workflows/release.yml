@@ -41,7 +41,11 @@ jobs:
           New-Item -ItemType Directory -Path dist/SwiftView -Force | Out-Null
           Copy-Item build/SwiftView.exe dist/SwiftView/
           if (Test-Path extras) { Copy-Item extras dist/SwiftView/ -Recurse }
-          windeployqt --release --no-translations dist/SwiftView/SwiftView.exe
+          windeployqt --release --force --no-translations dist/SwiftView/SwiftView.exe
+          $qtBin = (Get-Command windeployqt).Source | Split-Path -Parent
+          $qtRoot = Split-Path $qtBin -Parent
+          if (Test-Path "$qtRoot\plugins\multimedia") { Copy-Item "$qtRoot\plugins\multimedia" dist/SwiftView/ -Recurse -Force }
+          Copy-Item "$qtBin\av*.dll","$qtBin\sw*.dll" dist/SwiftView/ -ErrorAction SilentlyContinue
           Compress-Archive -Path dist/SwiftView/* -DestinationPath SwiftView-win64.zip -Force
 
       - name: Upload Build Artifact
