@@ -51,14 +51,14 @@ Instead of cluttering your right-click menu with custom submenus, you can regist
 
 ## Building from Source
 
-Requires Windows 10/11 (x64), **CMake 3.16+**, **MSVC (Visual Studio 2022)**, and **Qt 6** (`Widgets`, `Concurrent`, `Multimedia`, `MultimediaWidgets`).
+Requires Windows 10/11 (x64), **CMake 3.16+**, **MinGW-w64 (GCC 13+)**, and **Qt 6** (`Widgets`, `Concurrent`, `Multimedia`, `MultimediaWidgets`).
 
 ```powershell
 git clone https://github.com
 cd SwiftView
-cmake -B build -DCMAKE_PREFIX_PATH="C:/Qt/6.8.1/msvc2022_64"
+cmake -B build -G "Ninja" -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="C:/Qt/6.8.1/mingw_64"
 cmake --build build --config Release
-windeployqt build/Release/SwiftView.exe
+windeployqt build/SwiftView.exe
 ```
 
 ## License
