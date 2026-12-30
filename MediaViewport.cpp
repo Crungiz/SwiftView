@@ -126,6 +126,20 @@ void MediaViewport::prepareVideo() {
     m_flippedH = false;
     m_userZoomed = false;
 
+    if (m_videoItem) {
+        m_videoItem->disconnect(this);
+        m_scene->removeItem(m_videoItem);
+        delete m_videoItem;
+        m_videoItem = nullptr;
+    }
+    m_videoItem = new QGraphicsVideoItem();
+    m_videoItem->setPos(0, 0);
+    m_videoItem->setSize(QSizeF(960, 540));
+    m_scene->addItem(m_videoItem);
+    connect(m_videoItem, &QGraphicsVideoItem::nativeSizeChanged, this, [this](const QSizeF& sz) {
+        applyVideoResolution(sz);
+    });
+
     if (wasImage || m_mediaSize.isEmpty()) {
         resetTransform();
         QSizeF fallback(std::max(320, width()), std::max(240, height()));
