@@ -468,11 +468,14 @@ void SwiftViewer::ensureMediaPlayer() {
         });
     connect(m_player, &QMediaPlayer::positionChanged, this, [this](qint64 pos) {
         if (!m_seeking) {
-            static int zeroHits = 0; static QString lastTracked;
-            if (lastTracked != m_currentFile) { lastTracked = m_currentFile; zeroHits = 0; }
-            if (pos == 0 && m_player->playbackState() == QMediaPlayer::PlayingState) {
-                if (++zeroHits >= 8) { m_player->pause(); m_titleLabel->setText(QFileInfo(m_currentFile).fileName() + "  (Corrupt or unreadable video)"); return; }
-            } else if (pos > 0) { zeroHits = 0; }
+            static int microLoops = 0; static qint64 lastPos = -1; static QString lastTracked;
+            if (lastTracked != m_currentFile) { lastTracked = m_currentFile; microLoops = 0; lastPos = -1; }
+            if (m_player->playbackState() == QMediaPlayer::PlayingState && m_loopStartMs < 0 && m_loopEndMs < 0) {
+                if ((pos == 0 && lastPos == 0) || (lastPos > 10 && pos < lastPos && pos < 150 && (m_player->duration() <= 0 || m_player->duration() > 2000))) {
+                    if (++microLoops >= 4) { m_player->pause(); m_titleLabel->setText(QFileInfo(m_currentFile).fileName() + "  (Corrupt or unreadable video)"); return; }
+                }
+                lastPos = pos;
+            }
 
             if (m_loopStartMs >= 0 && m_loopEndMs > m_loopStartMs && pos >= m_loopEndMs) {
                 m_player->setPosition(m_loopStartMs);
@@ -729,6 +732,7 @@ void SwiftViewer::loadFile(const QString& path, bool firstLaunch, bool skipRotat
         m_viewport->prepareVideo();
         ensureMediaPlayer();
         m_player->stop();
+        m_player->setVideoOutput(m_viewport->videoItem());
         m_isVideo = true;
         m_slideshowTimer->stop(); m_pendingFirstResize = firstLaunch;
         int targetLoops = m_loopVideo ? QMediaPlayer::Infinite : 1;
