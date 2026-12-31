@@ -3,18 +3,17 @@
   SwiftView
 </h1>
 
-![Platform](https://shields.io)
-![C++17](https://shields.io)
-![Qt6](https://shields.io)
-[![Latest Release](https://shields.io)](https://github.com)
+**Windows x64** · **C++17** · **Qt 6** · **[Download Latest Release](../../releases/latest)**
 
 A fast, borderless image, GIF, and video viewer for Windows built with C++17 and Qt6.
 
 Inspired by qView's minimal UI—I wanted that same clean feel with proper video and animated WebP support in one place, instead of dealing with Windows Photos' bloated UI shoving unneeded features down my throat.
 
-![SwiftView Preview](https://github.com)
+### Demo
 
-https://github.com
+*(Quick showcase: launching from Explorer, flipping between images/GIFs/videos, pausing & stepping frame-by-frame with `Q`/`E`—yes, that's intentional, not lag :D—scrubbing the timeline, switching accent colors, and toggling the frameless titlebar with `Tab`.)*
+
+https://github.com/user-attachments/assets/6f0ecf7d-50ac-4563-ae27-7549eaa375ae
 
 ## What it does
 
@@ -71,7 +70,16 @@ cd SwiftView
 cmake -B build -G "Ninja" -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="C:/Qt/6.8.1/mingw_64"
 cmake --build build --config Release
 windeployqt build/SwiftView.exe
+```
+## Donations
+
+Keep your money, drop a kind word (or a star) if you like it. Here is a very serious cat for your trouble:
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/1ed859d1-d2e5-43d4-af15-2a68becf0aa8" alt="Very Serious Cat" width="680" />
+</p>
+
 
 License
 
-MIT — see LICENSE for details.
+MIT — see [`LICENSE`](LICENSE) for details.
