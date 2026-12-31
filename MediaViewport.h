@@ -6,8 +6,6 @@
 #include <QGraphicsView>
 #include <QBuffer>
 #include <QByteArray>
-#include <QBuffer>
-#include <QByteArray>
 #include <QMovie>
 #include <QTimer>
 #include <QVariantAnimation>
@@ -68,6 +66,8 @@ private:
     QMovie* m_movie = nullptr;
     QBuffer* m_buf = nullptr;
     QByteArray m_mData;
+    QString m_moviePath;
+    int m_movieStepFrame = -1;
 
     QSizeF m_mediaSize;
     double m_fitScale = 1.0;
