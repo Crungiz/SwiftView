@@ -184,10 +184,8 @@ void MediaViewport::resetFit() {
     m_scene->setSceneRect(QRectF(0, 0, m_mediaSize.width(), m_mediaSize.height()));
 
     double containScale = std::min(double(width()) / effW, double(height()) / effH);
-    if (m_fillScreen) {
-        double coverScale = std::max(double(width()) / effW, double(height()) / effH);
-        // Upscale smaller media to full screen edges + gently eliminate letterbox bars (max 1.22x) without over-zooming/cropping
-        m_fitScale = std::min(coverScale, containScale * 1.22);
+        if (m_fillScreen) {
+        m_fitScale = containScale;
     } else {
         m_fitScale = std::min(containScale, 1.0);
     }
