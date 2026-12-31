@@ -116,8 +116,12 @@ void MediaViewport::stepMovieFrame(int delta) {
     if (!m_mData.isEmpty()) { tmpBuf.open(QIODevice::ReadOnly); reader.setDevice(&tmpBuf); }
     else { reader.setFileName(m_moviePath); }
     if (m_mediaSize.width() > 0 && m_mediaSize.height() > 0) reader.setScaledSize(m_mediaSize.toSize());
-    for (int i = 0; i < nxt; ++i) reader.jumpToNextImage();
-    QImage img = reader.read();
+    QImage img;
+    for (int i = 0; i <= nxt; ++i) {
+        QImage f = reader.read();
+        if (f.isNull()) break;
+        img = f;
+    }
     if (!img.isNull()) { m_movieStepFrame = nxt; m_pixmapItem->setPixmap(QPixmap::fromImage(img)); }
 }
 void MediaViewport::prepareVideo() {
