@@ -85,6 +85,7 @@ void MediaViewport::showPixmap(const QPixmap& pix) {
 }
 void MediaViewport::showMovie(const QString& path, const QByteArray& bytes, const QPixmap& f0) {
     stopMovie(); m_videoItem->hide();
+    m_moviePath = path; m_movieStepFrame = -1;
     m_rotationDeg = 0; m_flippedH = false; m_pixmapItem->setTransform(QTransform()); m_pixmapItem->setRotation(0); m_pixmapItem->setPos(0, 0); m_mediaSize = QSizeF();
     if (!f0.isNull()) { m_pixmapItem->setPixmap(f0); m_pixmapItem->setTransformOriginPoint(f0.width()/2.0, f0.height()/2.0); m_mediaSize = f0.size(); m_scene->setSceneRect(QRectF(QPointF(0,0), m_mediaSize)); m_pixmapItem->show(); resetFit(); }
     else { m_pixmapItem->setPixmap(QPixmap()); m_pixmapItem->show(); }
@@ -99,19 +100,25 @@ void MediaViewport::showMovie(const QString& path, const QByteArray& bytes, cons
 }void MediaViewport::toggleMoviePause() {
     if (!m_movie) return;
     if (m_movie->state() == QMovie::Running) m_movie->setPaused(true);
-    else m_movie->setPaused(false);
+    else { m_movieStepFrame = -1; m_movie->setPaused(false); }
 }
 
 void MediaViewport::stepMovieFrame(int delta) {
     if (!m_movie) return;
     if (m_movie->state() == QMovie::Running) m_movie->setPaused(true);
-    int total = m_movie->frameCount(), cur = m_movie->currentFrameNumber();
-    if (m_movie->cacheMode() != QMovie::CacheAll && total > 0 && total <= 600) {
-        m_movie->setCacheMode(QMovie::CacheAll);
-        for (int i = 0; i < total; ++i) m_movie->jumpToNextFrame();
+    int total = m_movie->frameCount();
+    if (total <= 0) { if (delta > 0) m_movie->jumpToNextFrame(); return; }
+    int base = (m_movieStepFrame >= 0) ? m_movieStepFrame : std::max(0, m_movie->currentFrameNumber());
+    int nxt = ((base + delta) % total + total) % total;
+    QBuffer tmpBuf(&m_mData);
+    QImageReader reader;
+    if (!m_mData.isEmpty()) { tmpBuf.open(QIODevice::ReadOnly); reader.setDevice(&tmpBuf); }
+    else { reader.setFileName(m_moviePath); }
+    if (m_mediaSize.width() > 0 && m_mediaSize.height() > 0) reader.setScaledSize(m_mediaSize.toSize());
+    if (reader.jumpToImage(nxt)) {
+        QImage img = reader.read();
+        if (!img.isNull()) { m_movieStepFrame = nxt; m_pixmapItem->setPixmap(QPixmap::fromImage(img)); }
     }
-    if (total > 0) m_movie->jumpToFrame(((cur + delta) % total + total) % total);
-    else if (delta > 0) m_movie->jumpToNextFrame();
 }
 void MediaViewport::prepareVideo() {
     stopMovie();
