@@ -718,9 +718,7 @@ void SwiftViewer::loadFile(const QString& path, bool firstLaunch, bool skipRotat
         if (MediaLoader::VIDEO_SET.contains(ext)) {
         ensureMediaPlayer();
         m_player->stop();
-        m_player->setVideoOutput(nullptr);
         m_viewport->prepareVideo();
-        m_player->setVideoOutput(m_viewport->videoItem());
         m_isVideo = true;
         m_slideshowTimer->stop(); m_pendingFirstResize = firstLaunch;
         if (m_player->loops() != 1) m_player->setLoops(1);
