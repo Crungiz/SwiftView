@@ -678,8 +678,10 @@ void SwiftViewer::preloadNeighbors() {
     if (anchorIdx < 0) return;
     QScreen* scr = screen() ? screen() : QGuiApplication::primaryScreen();
     QSize bounds = scr->availableGeometry().size() * scr->devicePixelRatio(); quint64 gen = m_folderGeneration; int d = m_lastStepDir;
+        int sz = m_playlist.size();
     for (int off : {d, d*2, d*3, d*4, d*5, d*6, d*7, d*8, -d, -d*2}) {
-        QString p = m_playlist[(anchorIdx + off + m_playlist.size()) % m_playlist.size()];
+        int idx = ((anchorIdx + off) % sz + sz) % sz;
+        QString p = m_playlist[idx];
         if (p == m_currentFile || m_inflight.contains(p)) continue;
         if (MediaLoader::isAnimatedFile(p)) continue;
         if (MediaLoader::IMAGE_SET.contains(QFileInfo(p).suffix().toLower()) && !m_imageCache.contains(p)) {
