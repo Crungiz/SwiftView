@@ -1,8 +1,20 @@
-# SwiftView
+<h1>
+  <img src="icon.ico" alt="SwiftView icon" width="36" height="36" align="absmiddle" />
+  SwiftView
+</h1>
+
+![Platform](https://shields.io)
+![C++17](https://shields.io)
+![Qt6](https://shields.io)
+[![Latest Release](https://shields.io)](https://github.com)
 
 A fast, borderless image, GIF, and video viewer for Windows built with C++17 and Qt6.
 
 Inspired by qView's minimal UI—I wanted that same clean feel with proper video and animated WebP support in one place, instead of dealing with Windows Photos' bloated UI shoving unneeded features down my throat.
+
+![SwiftView Preview](https://github.com)
+
+https://github.com
 
 ## What it does
 
@@ -28,10 +40,10 @@ Inspired by qView's minimal UI—I wanted that same clean feel with proper video
 Instead of cluttering your right-click menu with custom submenus, you can register SwiftView into Windows' built-in **Open with** list:
 
 1. Place `SwiftView.exe` in its permanent folder.
-2. Double-click extras\Register-Open-With.bat (writes only to HKCU, no admin required).
+2. Double-click `extras\Register-Open-With.bat` (writes only to `HKCU`, no admin required).
 3. Right-click any image or video -> **Open with** -> pick **SwiftView** (and hit **Always** if you want it as your default).
 
-  Double-click extras\Unregister-Open-With.bat anytime to cleanly remove the registry entries.
+> Double-click `extras\Unregister-Open-With.bat` anytime to cleanly remove the registry entries.
 
 ## Keyboard Shortcuts
 
@@ -46,7 +58,7 @@ Instead of cluttering your right-click menu with custom submenus, you can regist
 - `C`: Cycle playback speed (`1x`–`2x`) | `M`: Mute / Unmute | `L`: Toggle loop vs. auto-next video
 - `R` / `H`: Rotate 90° / Mirror horizontally
 - `Z`: Toggle `1:1` pixel zoom | `Left Shift` / `0` / `Middle-Click`: Reset zoom / fit to window
-- `Tab`: Toggle titlebar | `F`: Fullscreen / Fill-screen / Windowed (Each time you press F it toggles between them in order :D)
+- `Tab`: Toggle titlebar | `F`: Fullscreen / Fit-to-Screen / Windowed (each press cycles through them in order :D)
 - `O`: Open file | `Esc`: Exit fullscreen or quit
 
 ## Building from Source
@@ -59,8 +71,7 @@ cd SwiftView
 cmake -B build -G "Ninja" -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="C:/Qt/6.8.1/mingw_64"
 cmake --build build --config Release
 windeployqt build/SwiftView.exe
-```
 
-## License
+License
 
-MIT — see `LICENSE` for details.
+MIT — see LICENSE for details.
