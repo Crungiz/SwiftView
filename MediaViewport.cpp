@@ -1,4 +1,5 @@
 ﻿#include "MediaViewport.h"
+#include <QBuffer>
 #include <QImageReader>
 #include <QMouseEvent>
 #include <QResizeEvent>
