@@ -46,7 +46,7 @@ Instead of cluttering your right-click menu with custom submenus, you can regist
 - `C`: Cycle playback speed (`1x`–`2x`) | `M`: Mute / Unmute | `L`: Toggle loop vs. auto-next video
 - `R` / `H`: Rotate 90° / Mirror horizontally
 - `Z`: Toggle `1:1` pixel zoom | `Left Shift` / `0` / `Middle-Click`: Reset zoom / fit to window
-- `Tab`: Toggle titlebar | `F`: Fullscreen / Fill-screen / Windowed (Each time you press it it toggles between them in order :D)
+- `Tab`: Toggle titlebar | `F`: Fullscreen / Fill-screen / Windowed (Each time you press F it toggles between them in order :D)
 - `O`: Open file | `Esc`: Exit fullscreen or quit
 
 ## Building from Source
