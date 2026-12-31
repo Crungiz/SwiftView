@@ -104,16 +104,14 @@ void MediaViewport::showMovie(const QString& path, const QByteArray& bytes, cons
 
 void MediaViewport::stepMovieFrame(int delta) {
     if (!m_movie) return;
-    if (m_movie->cacheMode() != QMovie::CacheAll) m_movie->setCacheMode(QMovie::CacheAll);
     if (m_movie->state() == QMovie::Running) m_movie->setPaused(true);
-    int total = m_movie->frameCount();
-    if (total > 0) {
-        int cur = m_movie->currentFrameNumber();
-        int nxt = (cur + delta + total) % total;
-        m_movie->jumpToFrame(nxt);
-    } else if (delta > 0) {
-        m_movie->jumpToNextFrame();
+    int total = m_movie->frameCount(), cur = m_movie->currentFrameNumber();
+    if (m_movie->cacheMode() != QMovie::CacheAll && total > 0 && total <= 600) {
+        m_movie->setCacheMode(QMovie::CacheAll);
+        for (int i = 0; i < total; ++i) m_movie->jumpToNextFrame();
     }
+    if (total > 0) m_movie->jumpToFrame(((cur + delta) % total + total) % total);
+    else if (delta > 0) m_movie->jumpToNextFrame();
 }
 void MediaViewport::prepareVideo() {
     stopMovie();
