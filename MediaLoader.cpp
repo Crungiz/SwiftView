@@ -1,4 +1,5 @@
 ﻿#include "MediaLoader.h"
+#include <QBuffer>
 #include <QFile>
 #include <QFileInfo>
 #include <QHash>
