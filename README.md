@@ -3,7 +3,7 @@
   SwiftView
 </h1>
 
-**Windows x64** · **C++17** · **Qt 6** · **[Download Latest Release](../../releases/latest)**
+![Windows](https://img.shields.io/badge/Windows-x64-0078D4?style=for-the-badge&logo=windows&logoColor=white) ![C++17](https://img.shields.io/badge/C%2B%2B-17-00599C?style=for-the-badge&logo=cplusplus&logoColor=white) ![Qt 6](https://img.shields.io/badge/Qt-6-41CD52?style=for-the-badge&logo=qt&logoColor=white) [![Download](https://img.shields.io/badge/Download-v1.0.0-ff7eb6?style=for-the-badge)](../../releases/latest)
 
 A fast, borderless image, GIF, and video viewer for Windows built with C++17 and Qt6.
 
@@ -65,7 +65,7 @@ Instead of cluttering your right-click menu with custom submenus, you can regist
 Requires Windows 10/11 (x64), **CMake 3.16+**, **MinGW-w64 (GCC 13+)**, and **Qt 6** (`Widgets`, `Concurrent`, `Multimedia`, `MultimediaWidgets`).
 
 ```powershell
-git clone https://github.com
+git clone https://github.com/Crungiz/SwiftView
 cd SwiftView
 cmake -B build -G "Ninja" -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="C:/Qt/6.8.1/mingw_64"
 cmake --build build --config Release
@@ -73,13 +73,13 @@ windeployqt build/SwiftView.exe
 ```
 ## Donations
 
-Keep your money, drop a kind word (or a star) if you like it. Here is a very serious cat for your trouble:
+Keep your money, drop a kind word (or a star) if you like it. Here is a very serious cat in the viewer for your trouble:
 
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/1ed859d1-d2e5-43d4-af15-2a68becf0aa8" alt="Very Serious Cat" width="680" />
+  <img src="https://github.com/user-attachments/assets/1ed859d1-d2e5-43d4-af15-2a68becf0aa8" alt="KITTY" width="680" />
 </p>
 
 
-License
+## License
 
 MIT — see [`LICENSE`](LICENSE) for details.
