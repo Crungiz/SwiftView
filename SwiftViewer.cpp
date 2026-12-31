@@ -437,7 +437,7 @@ void SwiftViewer::ensureMediaPlayer() {
     if (m_audio) m_audio->setVolume(m_volume);
     m_player->setAudioOutput(m_audio);
     m_player->setVideoOutput(m_viewport->videoItem());
-    if (m_player) m_player->setLoops(m_loopVideo ? QMediaPlayer::Infinite : 1);
+    m_player->setLoops(1);
 
     connect(m_player, &QMediaPlayer::durationChanged, this, [this](qint64 dur) {
         m_seekSlider->setRange(0, static_cast<int>(std::min<qint64>(dur, INT_MAX)));
@@ -457,26 +457,13 @@ void SwiftViewer::ensureMediaPlayer() {
             if (m_globalVideoPaused && st == QMediaPlayer::BufferedMedia && m_player->playbackState() == QMediaPlayer::PlayingState) {
                 m_player->pause();
             }
-                } else if (st == QMediaPlayer::EndOfMedia && !m_seeking) {
-            if (m_player->duration() <= 0) {
-                m_player->pause();
-                m_titleLabel->setText(QFileInfo(m_currentFile).fileName() + "  (Corrupt or unreadable video)");
-            } else if (m_autoNextVideo && !m_loopVideo) {
-                stepFile(1);
-            }
+        } else if (st == QMediaPlayer::EndOfMedia && !m_seeking) {
+            if (m_loopVideo) { m_player->setPosition(0); m_player->play(); }
+            else if (m_autoNextVideo) stepFile(1);
         }
-        });
+    });
     connect(m_player, &QMediaPlayer::positionChanged, this, [this](qint64 pos) {
         if (!m_seeking) {
-            static int microLoops = 0; static qint64 lastPos = -1; static QString lastTracked;
-            if (lastTracked != m_currentFile) { lastTracked = m_currentFile; microLoops = 0; lastPos = -1; }
-            if (m_player->playbackState() == QMediaPlayer::PlayingState && m_loopStartMs < 0 && m_loopEndMs < 0) {
-                if ((pos == 0 && lastPos == 0) || (lastPos > 10 && pos < lastPos && pos < 150 && (m_player->duration() <= 0 || m_player->duration() > 2000))) {
-                    if (++microLoops >= 4) { m_player->pause(); m_titleLabel->setText(QFileInfo(m_currentFile).fileName() + "  (Corrupt or unreadable video)"); return; }
-                }
-                lastPos = pos;
-            }
-
             if (m_loopStartMs >= 0 && m_loopEndMs > m_loopStartMs && pos >= m_loopEndMs) {
                 m_player->setPosition(m_loopStartMs);
                 return;
@@ -487,7 +474,7 @@ void SwiftViewer::ensureMediaPlayer() {
             updateTimeLabel(pos, m_player->duration());
         }
     });
-        connect(m_player, &QMediaPlayer::playbackStateChanged, this, [this](QMediaPlayer::PlaybackState s) { m_playBtn->setActiveState(s == QMediaPlayer::PlayingState); });
+    connect(m_player, &QMediaPlayer::playbackStateChanged, this, [this](QMediaPlayer::PlaybackState s) { m_playBtn->setActiveState(s == QMediaPlayer::PlayingState); });
     connect(m_player, &QMediaPlayer::errorOccurred, this, [this](QMediaPlayer::Error, const QString& err) {
         if (!m_isVideo || m_currentFile.isEmpty()) return;
         m_titleLabel->setText(QFileInfo(m_currentFile).fileName() + "  (Playback error: " + err + ")");
@@ -728,15 +715,15 @@ void SwiftViewer::loadFile(const QString& path, bool firstLaunch, bool skipRotat
     if (!m_playlist.isEmpty()) m_currentIndex = m_playlist.indexOf(m_currentFile);
 
        QString ext = info.suffix().toLower();
-    if (MediaLoader::VIDEO_SET.contains(ext)) {
-        m_viewport->prepareVideo();
+        if (MediaLoader::VIDEO_SET.contains(ext)) {
         ensureMediaPlayer();
         m_player->stop();
+        m_player->setVideoOutput(nullptr);
+        m_viewport->prepareVideo();
         m_player->setVideoOutput(m_viewport->videoItem());
         m_isVideo = true;
         m_slideshowTimer->stop(); m_pendingFirstResize = firstLaunch;
-        int targetLoops = m_loopVideo ? QMediaPlayer::Infinite : 1;
-        if (m_player->loops() != targetLoops) m_player->setLoops(targetLoops);
+        if (m_player->loops() != 1) m_player->setLoops(1);
         if (!qFuzzyCompare(m_player->playbackRate(), m_playbackRate)) m_player->setPlaybackRate(m_playbackRate);
         m_speedBtn->setSpeed(m_playbackRate);
         m_player->setSource(QUrl::fromLocalFile(m_currentFile));
@@ -1045,14 +1032,14 @@ void SwiftViewer::showContextMenu(const QPoint& globalPos) {
     connect(actLoop, &QAction::toggled, this, [this](bool on) {
         m_loopVideo = on; if (on) m_autoNextVideo = false;
         m_settings.setValue("loopVideo", m_loopVideo); m_settings.setValue("autoNextVideo", m_autoNextVideo);
-        if (m_player) m_player->setLoops(m_loopVideo ? QMediaPlayer::Infinite : 1);
+        if (m_player) m_player->setLoops(1);
     });
     QAction* actAutoNext = playMenu->addAction("Auto-Next Video");
     actAutoNext->setCheckable(true); actAutoNext->setChecked(m_autoNextVideo);
     connect(actAutoNext, &QAction::toggled, this, [this](bool on) {
         m_autoNextVideo = on; if (on) m_loopVideo = false;
         m_settings.setValue("autoNextVideo", m_autoNextVideo); m_settings.setValue("loopVideo", m_loopVideo);
-        if (m_player) m_player->setLoops(m_loopVideo ? QMediaPlayer::Infinite : 1);
+        if (m_player) m_player->setLoops(1);
     });
     QAction* actShuf = playMenu->addAction("Shuffle Order  (U)");
     actShuf->setCheckable(true); actShuf->setChecked(m_shuffleEnabled);
@@ -1220,7 +1207,7 @@ void SwiftViewer::keyPressEvent(QKeyEvent* e) {
         case Qt::Key_Backslash: m_loopStartMs = -1; m_loopEndMs = -1; if (m_seekSlider) m_seekSlider->setLoopMarkers(-1, -1); break;
         case Qt::Key_C: if (!e->isAutoRepeat()) cyclePlaybackSpeed(); break;
         case Qt::Key_M: if (m_isVideo && m_audio && !e->isAutoRepeat()) { bool muted = !m_audio->isMuted(); m_audio->setMuted(muted); m_muteBtn->setActiveState(muted); updateVolPctLabel(); } break;
-        case Qt::Key_L: if (!e->isAutoRepeat()) { m_loopVideo = !m_loopVideo; if (m_loopVideo) m_autoNextVideo = false; m_settings.setValue("loopVideo", m_loopVideo); m_settings.setValue("autoNextVideo", m_autoNextVideo); if (m_player) m_player->setLoops(m_loopVideo ? QMediaPlayer::Infinite : 1); } break;
+        case Qt::Key_L: if (!e->isAutoRepeat()) { m_loopVideo = !m_loopVideo; if (m_loopVideo) m_autoNextVideo = false; m_settings.setValue("loopVideo", m_loopVideo); m_settings.setValue("autoNextVideo", m_autoNextVideo); if (m_player) m_player->setLoops(1); } break;
         case Qt::Key_R: if (!m_isVideo && !e->isAutoRepeat()) m_viewport->rotateBy(90); break;
         case Qt::Key_H: if (!m_isVideo && !e->isAutoRepeat()) m_viewport->toggleHorizontalFlip(); break;
         case Qt::Key_Z: if (!e->isAutoRepeat()) m_viewport->toggleOneToOneZoom(); break;
