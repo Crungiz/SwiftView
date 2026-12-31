@@ -221,12 +221,12 @@ void MediaViewport::stopMovie() {
     if (m_movie) {
         m_movie->disconnect(this);
         m_movie->stop();
-        delete m_movie;
+        m_movie->deleteLater();
         m_movie = nullptr;
     }
     if (m_buf) {
         m_buf->close();
-        delete m_buf;
+        m_buf->deleteLater();
         m_buf = nullptr;
     }
     m_mData.clear();
