@@ -15,16 +15,16 @@ https://github.com/user-attachments/assets/6f0ecf7d-50ac-4563-ae27-7549eaa375ae
 
 ## What it does
 
-- **Fast folder browsing & Explorer sync:** Step through folders with `A`/`D`, with background preloading for neighboring files. If you open a file from an active Windows Explorer window, it follows that exact sort order and selection.
-- **Wide format support:** Handles standard images (`PNG`, `JPG`, `WebP`, `BMP`, `ICO`, `SVG`), animated `GIF` and animated `WebP`, plus `HEIC`, `AVIF`, and `JXL` via Windows Imaging Component (WIC) when system codecs are installed.
-- **Built-in video & GIF controls:** Plays `MP4`, `MKV`, `WEBM`, `AVI`, `MOV`, and `WMV` directly in the same window with live timeline scrubbing, playback speed cycling (`1x`–`2x`), volume/mute popup, and frame-by-frame stepping (`Q` / `E`) for both videos and animated GIFs/WebPs.
-- **Looping & FULL on freaking media filtering:** Set `[` and `]` markers (or right-click/resize the loop) to loop any section of a video, and switch instantly between all files (`1`), Images (`2`), GIFs/WebP (`3`), and Videos (`4`).
-- **Minimal UI:** Frameless dark window with custom Win32 edge resizing, toggleable titlebar (`Tab`), `1:1` pixel zoom (`Z`), rotate/mirror (`R` / `H`), slideshow mode, `Always on Top`, and custom canvas/accent colors with wacky names for the goofy flair HEHEHE.
+- Fast & respects your explorers order: Flip through files with `A`/`D`, with background preloading for neighboring files. If you open a file from an active Windows Explorer window, it follows that exact sort order and selection so no more weird ordering ;D.
+- Wide format support (Mostly): Handles standard images (`PNG`, `JPG`, `WebP`, `BMP`, `ICO`, `SVG`), animated `GIF` and animated `WebP`, plus `HEIC`, `AVIF`, and `JXL` via Windows Imaging Component (WIC) when system codecs are installed.
+- Video player & Gif "player: Plays `MP4`, `MKV`, `WEBM`, `AVI`, `MOV`, and `WMV` directly in the same window (so no more having 2 apps for videos and images) with live timeline scrubbing, playback speed cycling (`1x`–`2x`), volume/mute popup, and frame-by-frame stepping (`Q` / `E`) for both videos and animated GIFs/WebPs.
+- Looping & FULL on freaking media filtering: Set `[` and `]` markers (or right-click/resize the loop) to loop any section of a video, and switch instantly between all files (`1`), Images (`2`), GIFs/WebP (`3`), and Videos (`4`).
+- Minimal UI: Frameless dark window with custom Win32 edge resizing, toggleable titlebar (`Tab`), `1:1` pixel zoom (`Z`), rotate/mirror (`R` / `H`), slideshow mode, `Always on Top`, and custom canvas/accent colors with wacky names for the goofy flair HEHEHE.
 
 ## A couple of quirks to know
 
-- **Fast-flipping videos:** Spamming next/previous through a bunch of large video files back-to-back might leave the frame blank for a split second while the media backend catches up.
-- **Default Keybinds:** The layout, WASD-friendly shortcuts, and styling are my own taste soo... Feel free to fork it and tweak whatever you want, or give some suggestions and i will add it. (If I'm not too lazy lol).
+- Flipping Fast as HELL: Spamming next/previous through a bunch of large video files back-to-back may or may not load the thumbnails a bit late.
+- Default keybinds: The layout, WASD-friendly shortcuts, and styling are my own taste soo... Feel free to fork it and tweak whatever you want, or give some suggestions and i will add it. (If I'm not too lazy lol).
 
 ## Installation (Windows)
 
@@ -33,7 +33,7 @@ https://github.com/user-attachments/assets/6f0ecf7d-50ac-4563-ae27-7549eaa375ae
 
 ### Adding SwiftView to Windows "Open with" (Optional)
 
-Instead of cluttering your right-click menu with custom submenus, you can register SwiftView into Windows' built-in **Open with** list:
+You can also register SwiftView into Windows' built-in **Open with** list with our new and improved .bat files order one now get another one for COMPLETELY FREE!!!:
 
 1. Place `SwiftView.exe` in its permanent folder.
 2. Double-click `extras\Register-Open-With.bat` (writes only to `HKCU`, no admin required).
