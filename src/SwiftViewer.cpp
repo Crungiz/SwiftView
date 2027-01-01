@@ -65,6 +65,9 @@ SwiftViewer::SwiftViewer(const QString& initialPath, const QImage& predecodedFir
     m_viewport = new MediaViewport(this);
     applyBackgroundTheme();
     m_rootLayout->addWidget(m_viewport);
+    m_viewport->setFocusPolicy(Qt::NoFocus);
+    setFocusPolicy(Qt::StrongFocus);
+    setFocus();
 
 
 
@@ -987,41 +990,26 @@ void SwiftViewer::showContextMenu(const QPoint& globalPos) {
         connect(a, &QAction::triggered, this, [this, id]() { setMediaFilter(id); });
     }
 
+        QMenu* viewMenu = menu.addMenu("View");
+    viewMenu->setStyleSheet(menu.styleSheet());
     if (!m_isVideo && !m_currentFile.isEmpty()) {
-        menu.addSeparator();
-        menu.addAction(QString::fromUtf8("Rotate Right 90\u00B0  (R)"), this, [this]() { m_viewport->rotateBy(90); });
-        menu.addAction(QString::fromUtf8("Rotate Left 90\u00B0"), this, [this]() { m_viewport->rotateBy(-90); });
-        menu.addAction("Mirror Horizontally  (H)", this, [this]() { m_viewport->toggleHorizontalFlip(); });
+        viewMenu->addAction(QString::fromUtf8("Rotate Right 90\u00B0  (R)"), this, [this]() { m_viewport->rotateBy(90); });
+        viewMenu->addAction(QString::fromUtf8("Rotate Left 90\u00B0"), this, [this]() { m_viewport->rotateBy(-90); });
+        viewMenu->addAction("Mirror Horizontally  (H)", this, [this]() { m_viewport->toggleHorizontalFlip(); });
+        viewMenu->addSeparator();
     }
-    menu.addAction("Reset Zoom / Fit to Window  (LShift / 0)", this, [this]() { m_viewport->resetFit(); });
-    menu.addSeparator();
+    viewMenu->addAction("1:1 Pixel Zoom  (Z)", this, [this]() { m_viewport->toggleOneToOneZoom(); });
+    viewMenu->addAction("Reset Zoom / Fit to Window  (LShift / 0)", this, [this]() { m_viewport->resetFit(); });
+    viewMenu->addSeparator();
+    viewMenu->addAction("Toggle Titlebar  (Tab)", this, &SwiftViewer::toggleTitlebarVisible);
+    viewMenu->addAction("Cycle Fullscreen / Fill / Windowed  (F)", this, &SwiftViewer::toggleFullscreen);
 
-    QMenu* kbMenu = menu.addMenu("Keybinds");
-    kbMenu->setStyleSheet(menu.styleSheet());
-    for (const char* kb : {
-        "A / D  or  Left / Right  -  Previous / Next File",
-        "X  -  Jump to Random File",
-        "U  -  Toggle Shuffle Order On/Off",
-        "P  -  Re-Shuffle Playlist (Every Press)",
-        "1 / 2 / 3 / 4  -  All / Images / Animated / Videos",
-        "Space  -  Play / Pause Video or GIF",
-        "Q / E  -  Step Frame Back / Forward (Video & GIF)",
-        "W / S  -  Seek Video Forward / Backward",
-        "[ / ] / \\  -  Set / Clear A-B Loop (Right-Click / Drag on Timeline)",
-        "C  -  Cycle Playback Speed (1x-2x)",
-        "M  -  Mute / Unmute Audio",
-        "L  -  Toggle Loop vs Auto-Next Video",
-        "R / H  -  Rotate 90\u00B0 / Mirror Horizontally",
-        "Z  -  Toggle 1:1 Pixel Zoom",
-        "LShift / 0 / Middle-Click  -  Reset Zoom / Fit",
-        "Tab  -  Toggle Titlebar",
-        "F / F11  -  Fullscreen / Fill-Screen / Windowed",
-        "O  -  Open File...",
-        "Esc  -  Exit Fullscreen / Quit"
-    }) {
-        QAction* act = kbMenu->addAction(QString::fromUtf8(kb));
-        act->setEnabled(false);
-    }
+    menu.addSeparator();
+    menu.addAction("Keybinds  (? / F1)", this, [this]() {
+        KeybindsDialog dlg(accentColor(), this);
+        dlg.exec();
+    });
+
 
     QMenu* settingsMenu = menu.addMenu("Settings");
     settingsMenu->setStyleSheet(menu.styleSheet());
@@ -1085,9 +1073,14 @@ void SwiftViewer::showContextMenu(const QPoint& globalPos) {
         connect(a, &QAction::triggered, this, [this, ms]() { m_hudTimeoutMs = ms; m_settings.setValue("hudTimeoutMs", ms); });
     }
 
-    menu.addSeparator();
+        menu.addSeparator();
+    menu.addAction("About SwiftView", this, [this]() {
+        AboutDialog dlg(accentColor(), this);
+        dlg.exec();
+    });
     menu.addAction("Quit  (Esc)", this, &QWidget::close);
     menu.exec(globalPos);
+
 }
 
 bool SwiftViewer::nativeEvent(const QByteArray& eventType, void* message, qintptr* result) {
@@ -1196,9 +1189,9 @@ void SwiftViewer::keyPressEvent(QKeyEvent* e) {
         case Qt::Key_E:
             if (m_isVideo && m_player) { if (m_player->playbackState() == QMediaPlayer::PlayingState) m_player->pause(); qint64 dur = m_player->duration(); qint64 next = (dur > 0) ? std::min(dur, m_player->position() + 40) : (m_player->position() + 40); m_player->setPosition(next); updateTimeLabel(next, dur); }
             else if (m_viewport->isMovieActive()) m_viewport->stepMovieFrame(1); break;
-        case Qt::Key_W:
+        case Qt::Key_W: case Qt::Key_Up:
             if (m_isVideo && m_player && !e->isAutoRepeat()) { m_keyScrubDir = 1; qint64 dur = m_player->duration(); qint64 next = (dur > 0) ? std::min(dur, m_player->position() + m_seekStepMs) : (m_player->position() + m_seekStepMs); m_player->setPosition(next); updateTimeLabel(next, dur); m_keyHoldTimer->start(); } break;
-        case Qt::Key_S:
+        case Qt::Key_S: case Qt::Key_Down:
             if (m_isVideo && m_player && !e->isAutoRepeat()) { m_keyScrubDir = -1; qint64 next = std::max<qint64>(0, m_player->position() - m_seekStepMs); m_player->setPosition(next); updateTimeLabel(next, m_player->duration()); m_keyHoldTimer->start(); } break;
         case Qt::Key_BracketLeft:
             if (m_isVideo && m_player) { m_loopStartMs = m_player->position(); if (m_loopEndMs <= m_loopStartMs) m_loopEndMs = -1; if (m_seekSlider) m_seekSlider->setLoopMarkers(static_cast<int>(std::min<qint64>(m_loopStartMs, INT_MAX)), (m_loopEndMs >= 0) ? static_cast<int>(std::min<qint64>(m_loopEndMs, INT_MAX)) : -1); revealChrome(true); } break;
@@ -1221,14 +1214,16 @@ void SwiftViewer::keyPressEvent(QKeyEvent* e) {
         case Qt::Key_F: case Qt::Key_F11: if (!e->isAutoRepeat()) toggleFullscreen(); break;
         case Qt::Key_O: { QString startDir = m_currentFile.isEmpty() ? QDir::homePath() : QFileInfo(m_currentFile).absolutePath(); QString file = QFileDialog::getOpenFileName(this, "Open Media", startDir); if (!file.isEmpty()) { m_allFiles.clear(); loadFile(file, false); } break; }
         case Qt::Key_Escape:
-            if (isFullScreen()) { m_viewport->setFillScreen(false); showNormal(); syncViewportTopMargin(); if (m_titlebarVisible) { m_topAlpha = 1.0; updateTopBarStyle(); m_topBar->show(); } else { m_topAlpha = 0.0; m_topBar->hide(); } }
-            else close(); break;
+        if (isFullScreen()) { m_viewport->setFillScreen(false); showNormal(); syncViewportTopMargin(); if (m_titlebarVisible) { m_topAlpha = 1.0; updateTopBarStyle(); m_topBar->show(); } else { m_topAlpha = 0.0; m_topBar->hide(); } }
+        else close(); break;
+        case Qt::Key_Question: case Qt::Key_F1:
+        if (!e->isAutoRepeat()) { KeybindsDialog dlg(accentColor(), this); dlg.exec(); } break;
         default: QWidget::keyPressEvent(e);
     }
 }
 
 void SwiftViewer::keyReleaseEvent(QKeyEvent* e) {
-    if ((e->key() == Qt::Key_W || e->key() == Qt::Key_S) && !e->isAutoRepeat()) { m_keyHoldTimer->stop(); m_keyScrubDir = 0; if (m_seeking) endLiveScrub(); }
+    if ((e->key() == Qt::Key_W || e->key() == Qt::Key_S || e->key() == Qt::Key_Up || e->key() == Qt::Key_Down) && !e->isAutoRepeat()) { m_keyHoldTimer->stop(); m_keyScrubDir = 0; if (m_seeking) endLiveScrub(); }
     QWidget::keyReleaseEvent(e);
 }
 
