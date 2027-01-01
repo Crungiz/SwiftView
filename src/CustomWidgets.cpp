@@ -9,6 +9,9 @@
 #include <QStyleOptionSlider>
 #include <QVBoxLayout>
 #include <algorithm>
+#include <QFrame>
+#include <QGridLayout>
+#include <QIcon>
 
 // --- ScrubSlider ---
 
@@ -420,6 +423,148 @@ SavePromptDialog::SavePromptDialog(const QString& fileName, int degrees, const Q
         move(center.x() - width() / 2, center.y() - height() / 2);
     }
 }
+
+// --- KeybindsDialog ---
+
+KeybindsDialog::KeybindsDialog(const QColor& accent, QWidget* parent)
+    : QDialog(parent, Qt::Dialog | Qt::FramelessWindowHint) {
+    setAttribute(Qt::WA_TranslucentBackground);
+    setModal(true);
+    setFixedSize(560, 420);
+
+    auto* root = new QVBoxLayout(this);
+    root->setContentsMargins(0, 0, 0, 0);
+
+    auto* box = new QWidget(this);
+    box->setObjectName("kbCard");
+    box->setStyleSheet(QString(
+        "QWidget#kbCard { background-color: rgba(18, 18, 22, 246); border: 1px solid rgba(255, 255, 255, 34); border-radius: 16px; }"
+        "QLabel { background: transparent; border: none; color: #f4f4f5; font-family: 'Segoe UI Variable Text', 'Segoe UI', sans-serif; }"
+        "QPushButton { background-color: %1; color: #0b0b0d; border: none; border-radius: 8px; padding: 6px 20px; font-weight: 600; font-size: 12px; }"
+    ).arg(accent.name()));
+
+    auto* vbox = new QVBoxLayout(box);
+    vbox->setContentsMargins(22, 18, 22, 16);
+    vbox->setSpacing(10);
+
+    auto* hdr = new QLabel("Keyboard Shortcuts", box);
+    hdr->setStyleSheet(QString("color: %1; font-size: 14px; font-weight: 700;").arg(accent.name()));
+    vbox->addWidget(hdr);
+
+    auto* grid = new QGridLayout();
+    grid->setHorizontalSpacing(18);
+    grid->setVerticalSpacing(6);
+
+    const std::vector<std::pair<QString, QString>> items = {
+        {"A / D  |  Left / Right", "Previous / Next file"},
+        {"W / S  |  Up / Down", "Seek forward / back (hold to scrub)"},
+        {"Q / E", "Step 1 frame back / forward"},
+        {"Space", "Play / Pause video or GIF"},
+        {"[ / ] / \\", "Set / clear A-B loop"},
+        {"C / M / L", "Speed (1x-2x) / Mute / Loop"},
+        {"1 / 2 / 3 / 4", "All / Images / Animated / Videos"},
+        {"X  |  U / P", "Random file  |  Shuffle / Re-shuffle"},
+        {"R / H", "Rotate 90° / Mirror horizontal"},
+        {"Z  |  LShift / 0", "1:1 zoom  |  Reset fit"},
+        {"Tab  |  F / F11", "Toggle titlebar  |  Window modes"},
+        {"O  |  ? / F1  |  Esc", "Open  |  Shortcuts  |  Exit / Quit"}
+    };
+
+    for (int i = 0; i < int(items.size()); ++i) {
+        auto* k = new QLabel(items[i].first, box);
+        k->setStyleSheet(QString("color: %1; font-weight: 600; font-size: 11px;").arg(accent.name()));
+        auto* v = new QLabel(items[i].second, box);
+        v->setStyleSheet("color: rgba(236, 236, 240, 210); font-size: 11px;");
+        grid->addWidget(k, i, 0);
+        grid->addWidget(v, i, 1);
+    }
+
+    vbox->addLayout(grid);
+    vbox->addStretch();
+
+    auto* btnRow = new QHBoxLayout();
+    btnRow->addStretch();
+    auto* closeBtn = new QPushButton("Close", box);
+    closeBtn->setCursor(Qt::PointingHandCursor);
+    connect(closeBtn, &QPushButton::clicked, this, &QDialog::accept);
+    btnRow->addWidget(closeBtn);
+    vbox->addLayout(btnRow);
+
+    root->addWidget(box);
+    if (parent) {
+        QPoint c = parent->mapToGlobal(parent->rect().center());
+        move(c.x() - width() / 2, c.y() - height() / 2);
+    }
+}
+
+// --- AboutDialog ---
+
+AboutDialog::AboutDialog(const QColor& accent, QWidget* parent)
+    : QDialog(parent, Qt::Dialog | Qt::FramelessWindowHint) {
+    setAttribute(Qt::WA_TranslucentBackground);
+    setModal(true);
+    setFixedSize(410, 250);
+
+    auto* root = new QVBoxLayout(this);
+    root->setContentsMargins(0, 0, 0, 0);
+
+    auto* box = new QWidget(this);
+    box->setObjectName("aboutCard");
+    box->setStyleSheet(QString(
+        "QWidget#aboutCard { background-color: rgba(18, 18, 22, 246); border: 1px solid rgba(255, 255, 255, 34); border-radius: 16px; }"
+        "QLabel { background: transparent; border: none; color: #f4f4f5; font-family: 'Segoe UI Variable Text', 'Segoe UI', sans-serif; }"
+        "QPushButton { background-color: %1; color: #0b0b0d; border: none; border-radius: 8px; padding: 6px 20px; font-weight: 600; font-size: 12px; }"
+    ).arg(accent.name()));
+
+    auto* vbox = new QVBoxLayout(box);
+    vbox->setContentsMargins(22, 20, 22, 16);
+    vbox->setSpacing(10);
+
+    auto* topRow = new QHBoxLayout();
+    topRow->setSpacing(12);
+
+    auto* iconLbl = new QLabel(box);
+    iconLbl->setFixedSize(36, 36);
+    iconLbl->setPixmap(QIcon(":/icon.ico").pixmap(36, 36));
+    topRow->addWidget(iconLbl);
+
+    auto* titleCol = new QVBoxLayout();
+    titleCol->setSpacing(2);
+    auto* nameLbl = new QLabel("SwiftView  v1.0.1", box);
+    nameLbl->setStyleSheet(QString("color: %1; font-size: 15px; font-weight: 700;").arg(accent.name()));
+    auto* subLbl = new QLabel("Fast, borderless media viewer for Windows (C++17 & Qt 6)", box);
+    subLbl->setStyleSheet("color: rgba(236, 236, 240, 175); font-size: 11px;");
+    titleCol->addWidget(nameLbl);
+    titleCol->addWidget(subLbl);
+    topRow->addLayout(titleCol);
+    topRow->addStretch();
+    vbox->addLayout(topRow);
+
+    auto* links = new QLabel(QString(
+        "GitHub: <a href=\"https://github.com/Crungiz/SwiftView\" style=\"color:%1; text-decoration:none;\">SwiftView</a><br>"
+        "App icon: <a href=\"https://www.flaticon.com/free-icons/pixel\" style=\"color:%1; text-decoration:none;\">Magnific - Flaticon</a><br>"
+        "Inspired by <a href=\"https://github.com/jurplel/qview\" style=\"color:%1; text-decoration:none;\">Jurplel's qView</a>"
+    ).arg(accent.name()), box);
+    links->setOpenExternalLinks(true);
+    links->setStyleSheet("color: rgba(236, 236, 240, 210); font-size: 11px; line-height: 150%;");
+    vbox->addWidget(links);
+    vbox->addStretch();
+
+    auto* btnRow = new QHBoxLayout();
+    btnRow->addStretch();
+    auto* closeBtn = new QPushButton("Close", box);
+    closeBtn->setCursor(Qt::PointingHandCursor);
+    connect(closeBtn, &QPushButton::clicked, this, &QDialog::accept);
+    btnRow->addWidget(closeBtn);
+    vbox->addLayout(btnRow);
+
+    root->addWidget(box);
+    if (parent) {
+        QPoint c = parent->mapToGlobal(parent->rect().center());
+        move(c.x() - width() / 2, c.y() - height() / 2);
+    }
+}
+
 
 // --- PillContainer ---
 
