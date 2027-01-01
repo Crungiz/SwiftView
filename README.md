@@ -6,6 +6,7 @@
 ![Windows](https://img.shields.io/badge/Windows-x64-0078D4?style=for-the-badge&logo=windows&logoColor=white) ![C++17](https://img.shields.io/badge/C%2B%2B-17-00599C?style=for-the-badge&logo=cplusplus&logoColor=white) ![Qt 6](https://img.shields.io/badge/Qt-6-41CD52?style=for-the-badge&logo=qt&logoColor=white) [![Download](https://img.shields.io/badge/Download-v1.0.0-ff7eb6?style=for-the-badge)](../../releases/latest)
 
 A fast, borderless image, GIF, and video viewer for Windows built with C++17 and Qt6.
+Built this cause windows photos shoves unneeded features down my throat and other apps were either 2000s UI or pure image or pure video players, so i made this for personal use first then decided some people might like this so i released it. hope you enjoy it. Rant over.
 
 ### Demo
 
