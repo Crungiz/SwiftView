@@ -7,27 +7,24 @@
 
 A fast, borderless image, GIF, and video viewer for Windows built with C++17 and Qt6.
 
-Inspired by qView's minimal UI—I wanted that same clean feel with proper video and animated WebP support in one place, instead of dealing with Windows Photos' bloated UI shoving unneeded features down my throat.
-
 ### Demo
 
-*(Quick showcase: launching from Explorer, flipping between images/GIFs/videos, pausing & stepping frame-by-frame with `Q`/`E`—yes, that's intentional, not lag :D—scrubbing the timeline, switching accent colors, and toggling the frameless titlebar with `Tab`.)*
+*(Quick showcase: launching from Explorer, flipping between images/GIFs/videos, pausing & stepping frame-by-frame with `Q`/`E`yes, that's intentional, not lag :D scrubbing the timeline, switching accent colors, and toggling the frameless titlebar with `Tab`.)*
 
 https://github.com/user-attachments/assets/6f0ecf7d-50ac-4563-ae27-7549eaa375ae
 
 ## What it does
 
-- **Fast folder browsing & Explorer sync:** Step through folders with `A`/`D`, arrow keys, or mouse wheel, with background preloading for neighboring files. If you open a file from an active Windows Explorer window, it follows that exact sort order and selection.
-- **Wide format support:** Handles standard images (`PNG`, `JPG`, `WebP`, `BMP`, `ICO`, `SVG`), animated `GIF` and animated `WebP` (sniffed on background threads so static WebPs don't waste overhead), plus `HEIC`, `AVIF`, and `JXL` via Windows Imaging Component (WIC) when system codecs are installed.
+- **Fast folder browsing & Explorer sync:** Step through folders with `A`/`D`, with background preloading for neighboring files. If you open a file from an active Windows Explorer window, it follows that exact sort order and selection.
+- **Wide format support:** Handles standard images (`PNG`, `JPG`, `WebP`, `BMP`, `ICO`, `SVG`), animated `GIF` and animated `WebP`, plus `HEIC`, `AVIF`, and `JXL` via Windows Imaging Component (WIC) when system codecs are installed.
 - **Built-in video & GIF controls:** Plays `MP4`, `MKV`, `WEBM`, `AVI`, `MOV`, and `WMV` directly in the same window with live timeline scrubbing, playback speed cycling (`1x`–`2x`), volume/mute popup, and frame-by-frame stepping (`Q` / `E`) for both videos and animated GIFs/WebPs.
-- **A-B loop & quick filtering:** Set `[` and `]` markers (or right-click/drag on the timeline) to loop any section of a video, and switch instantly between All Media (`1`), Images (`2`), Animated (`3`), and Videos (`4`).
-- **Minimal auto-hiding UI:** Frameless dark window with custom Win32 edge resizing, toggleable titlebar (`Tab`), `1:1` pixel zoom (`Z`), rotate/mirror (`R` / `H`), slideshow mode, `Always on Top`, and custom canvas/accent colors.
+- **Looping & FULL on freaking media filtering:** Set `[` and `]` markers (or right-click/resize the loop) to loop any section of a video, and switch instantly between all files (`1`), Images (`2`), GIFs/WebP (`3`), and Videos (`4`).
+- **Minimal UI:** Frameless dark window with custom Win32 edge resizing, toggleable titlebar (`Tab`), `1:1` pixel zoom (`Z`), rotate/mirror (`R` / `H`), slideshow mode, `Always on Top`, and custom canvas/accent colors with wacky names for the goofy flair HEHEHE.
 
 ## A couple of quirks to know
 
-- **Cold-boot GIF/animation filtering:** Switching to the Animated filter (`3`) in a massive folder for the first time scans file headers on background threads to separate static WebPs from animated ones, so give it a second on a cold cache.
 - **Fast-flipping videos:** Spamming next/previous through a bunch of large video files back-to-back might leave the frame blank for a split second while the media backend catches up.
-- **Opinionated defaults:** The layout, WASD-friendly shortcuts, and styling reflect my own personal taste. Feel free to fork it and tweak whatever you want.
+- **Default Keybinds:** The layout, WASD-friendly shortcuts, and styling are my own taste soo... Feel free to fork it and tweak whatever you want, or give some suggestions and i will add it. (If I'm not too lazy lol).
 
 ## Installation (Windows)
 
@@ -46,19 +43,25 @@ Instead of cluttering your right-click menu with custom submenus, you can regist
 
 ## Keyboard Shortcuts
 
-- `A` / `D` or `Left` / `Right` or `Mouse Wheel`: Previous / Next file
-- `X`: Jump to random file
-- `U`: Toggle shuffle order on/off | `P`: Re-shuffle playlist
-- `1` / `2` / `3` / `4`: Filter All / Images / Animated / Videos
-- `Space`: Play / Pause video or GIF
-- `Q` / `E`: Step backward / forward one frame (video & GIF)
-- `W` / `S`: Seek video forward / backward (hold to live-scrub)
-- `[` / `]` / `\`: Set / clear A-B loop markers (you can also right-click the timeline bar to drop a loop section and drag its edges to resize it)
-- `C`: Cycle playback speed (`1x`–`2x`) | `M`: Mute / Unmute | `L`: Toggle loop vs. auto-next video
-- `R` / `H`: Rotate 90° / Mirror horizontally
-- `Z`: Toggle `1:1` pixel zoom | `Left Shift` / `0` / `Middle-Click`: Reset zoom / fit to window
-- `Tab`: Toggle titlebar | `F`: Fullscreen / Fit-to-Screen / Windowed (each press cycles through them in order :D)
-- `O`: Open file | `Esc`: Exit fullscreen or quit
+Now here is the juicy stuff. I made this app for full keyboard only build and also you can only use mouse if you'll like to. ALSO IF THIS IS TOO HARD TO REMEMBER KEYBIND TAB ALSO EXISTS IN RIGHT-CLICK MENU TO GET A REFRESHER ;)
+
+| Key | Action |
+| --- | --- |
+| `A` - `D` | Left / Right (aka flip through images. You can also do this with the mouse by clicking the right and left edge of the window) |
+| `W` - `S` | Seek forward / Seek backwards (press it for a set time seeking and hold for scrub style smooth draggin BOY) |
+| `Q` - `E` | Step back / step forward (1 Frame) |
+| `U` - `P` | Toggle shuffle / Re-shuffle |
+| `R` - `H` | Rotate 90° / Mirror |
+| `[` / `]` / `\` | Set loop / Clear loop (or right-click timeline and resize it to loop whatever part ye wanna loop) |
+| `LShift` - `0`  | Reset zoom |
+| `C` - `M` - `L` | Speed (1x-2x) / Mute / Loop OR auto-next |
+| `1` - `2` - `3` - `4` | All files / Images / Animated (Gifs/animated Webp) / Videos (Which app has this kinda feature HUH HUH? hehehe <3) |
+| `Space` | Play / Pause ofc |
+| `Z` | 1:1 zoom |
+| `F` | Fullscreen / Fit-To-Screen / windowed (each time you press F, it cycles between the modes) |
+| `X` | Jump to a random file in your selected folder |
+| `Tab` | Toggle Titlebar |
+
 
 ## Building from Source
 
@@ -71,9 +74,16 @@ cmake -B build -G "Ninja" -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="C:/Qt/
 cmake --build build --config Release
 windeployqt build/SwiftView.exe
 ```
-## Donations
 
-Keep your money, drop a kind word (or a star) if you like it. Here is a very serious cat in the viewer for your trouble:
+ ### Credits
+ The app icon was taken from <a href="https://www.flaticon.com/free-icons/pixel" title="pixel icons">Pixel icons created by Magnific - Flaticon</a> kewl site, check em out!<br>
+ Inspired by <a href="https://github.com/jurplel/qview" title="Inspiration">Jurplel's QView</a> Check em out aswell <3
+ 
+ ## Donations
+
+ "DON'T NEED MONEY DON'T NEED NO CREDIT CARD TO RIDE THIS TRAIN"<br>
+ "THAT'S THE POWER OF LOVE"<br>
+  Just have this kitty cat inside the image viewer for ye troubles matey :D
 
 <p align="center">
   <img src="https://github.com/user-attachments/assets/1ed859d1-d2e5-43d4-af15-2a68becf0aa8" alt="KITTY" width="680" />
@@ -82,4 +92,4 @@ Keep your money, drop a kind word (or a star) if you like it. Here is a very ser
 
 ## License
 
-MIT — see [`LICENSE`](LICENSE) for details.
+MIT ---> see [`LICENSE`](LICENSE) for details.
