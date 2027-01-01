@@ -53,7 +53,7 @@ Instead of cluttering your right-click menu with custom submenus, you can regist
 - `Space`: Play / Pause video or GIF
 - `Q` / `E`: Step backward / forward one frame (video & GIF)
 - `W` / `S`: Seek video forward / backward (hold to live-scrub)
-- `[` / `]` / `\`: Set / clear A-B loop markers
+- `[` / `]` / `\`: Set / clear A-B loop markers (you can also right-click the timeline bar to drop a loop section and drag its edges to resize it)
 - `C`: Cycle playback speed (`1x`–`2x`) | `M`: Mute / Unmute | `L`: Toggle loop vs. auto-next video
 - `R` / `H`: Rotate 90° / Mirror horizontally
 - `Z`: Toggle `1:1` pixel zoom | `Left Shift` / `0` / `Middle-Click`: Reset zoom / fit to window
