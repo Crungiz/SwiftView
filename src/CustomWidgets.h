@@ -114,7 +114,20 @@ public:
     SavePromptDialog(const QString& fileName, int degrees, const QColor& accent, QWidget* parent = nullptr);
 };
 
+class KeybindsDialog : public QDialog {
+    Q_OBJECT
+public:
+    explicit KeybindsDialog(const QColor& accent, QWidget* parent = nullptr);
+};
+
+class AboutDialog : public QDialog {
+    Q_OBJECT
+public:
+    explicit AboutDialog(const QColor& accent, QWidget* parent = nullptr);
+};
+
 class PillContainer : public QWidget {
+
     Q_OBJECT
 public:
     explicit PillContainer(double radius, QWidget* parent = nullptr);
