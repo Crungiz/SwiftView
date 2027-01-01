@@ -11,19 +11,22 @@ set(CMAKE_AUTOMOC ON)
 find_package(Qt6 REQUIRED COMPONENTS Widgets Concurrent Multimedia MultimediaWidgets)
 
 qt_add_executable(SwiftView WIN32
-    main.cpp
-    MediaLoader.h
-    MediaLoader.cpp
-    ExplorerHelper.h
-    ExplorerHelper.cpp
-    CustomWidgets.h
-    CustomWidgets.cpp
-    MediaViewport.h
-    MediaViewport.cpp
-    SwiftViewer.h
-    SwiftViewer.cpp
+    src/main.cpp
+    src/MediaLoader.h
+    src/MediaLoader.cpp
+    src/ExplorerHelper.h
+    src/ExplorerHelper.cpp
+    src/CustomWidgets.h
+    src/CustomWidgets.cpp
+    src/MediaViewport.h
+    src/MediaViewport.cpp
+    src/SwiftViewer.h
+    src/SwiftViewer.cpp
     app.rc
 )
+
+target_include_directories(SwiftView PRIVATE src)
+
 
 qt_add_resources(SwiftView "app_icons"
     PREFIX "/"
